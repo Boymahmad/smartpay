@@ -1,0 +1,141 @@
+{% extends "app.html" %}
+{% block title %}Персональный бюджет{% endblock title %}
+{% block content %}
+<form action="add" method="POST">
+    {% csrf_token %}
+    {{ form.as_div}}
+    <hr>
+    <button>Готово</button>
+</form>
+
+
+<table>
+    <tr>
+        <th>#</th>
+        <th>Сумма</th>
+        <th>Вид</th>
+        <th>Комментария</th>
+        <th>Дата</th>
+        <th>Действие</th>
+    </tr>
+    {% for tr in transactions %}
+    <tr>
+        <td>{{ forloop.current }}</td>
+        <td>{{ tr.amount }}</td>
+        {% if tr.status == "P" %}
+        <td>Расход</td>
+        {% else %}
+          <td>Доход</td>
+        {% endif %}
+        <td>{{ tr.comment }}</td>
+        <td>{{ tr.date|date:"d-m-Y h:m" }}</td>
+        <td>
+            <a onclick="deleteconfirm({{ tr.id }})">У</a>
+            <button id="myBtn{{tr.id}}">Edit</button>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+
+{% for tr in transactions %}
+<div id="myModal{{tr.id}}" class="modal">
+
+  <div class="modal-content">
+      <h2>Редактирование операции - {{ tr.amount }} смн.</h2>
+    <span id="close{{tr.id}}">&times;</span>
+    <form action="update{{tr.id}}" method="post">
+         {% csrf_token %}
+        <input type="hidden" value="{{tr.id}}">
+        <label>Amount <input type="text" value="{{tr.amount}}" name="amount"></label><br>
+<label>Вид
+    <select name="status" required id="id_status">
+            {% if tr.status == "E" %}<option value="E" selected>Доход</option>
+                <option value="P">Расход</option>
+        {% else %}
+        <option value="E" >Доход</option>
+                    <option  selected value="P">Расход</option>
+        {% endif %}
+</select></label><br>
+        <label>Comment <input type="text" value="{{tr.comment}}" name="comment"></label><br>
+    <button>Update</button>
+    </form>
+  </div>
+
+</div>
+<script>
+   var modal{{tr.id}} = document.getElementById("myModal{{tr.id}}");
+
+
+
+var btn{{tr.id}} = document.getElementById("myBtn{{tr.id}}");
+
+var span{{tr.id}} = document.getElementById("close{{tr.id}}");
+
+btn{{tr.id}}.onclick = function() {
+  modal{{tr.id}}.style.display = "block";
+}
+
+span{{tr.id}}.onclick = function() {
+console.log("dd")
+  modal{{tr.id}}.style.display = "none";
+}
+
+/*
+window.onclick = function(event) {
+  if (event.target == modal) {
+    modal{{tr.id}}.style.display = "none";
+  }
+}*/
+</script>
+<style>
+
+    #close{{tr.id}} {
+  color: #aaa;
+  float: right;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+#close{{tr.id}}:hover,
+#close{{tr.id}}:focus {
+  color:     black;
+  text-decoration: none;
+  cursor: pointer;
+}
+</style>
+{% endfor %}
+<style>
+    .modal {
+  display: none; /* Hidden by default */
+  position: fixed; /* Stay in place */
+  z-index: 1; /* Sit on top */
+  left: 0;
+  top: 0;
+  width: 100%; /* Full width */
+  height: 100%; /* Full height */
+  overflow: auto; /* Enable scroll if needed */
+  background-color: rgb(0,0,0); /* Fallback color */
+  background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+}
+
+/* Modal Content/Box */
+.modal-content {
+  background-color: #fefefe;
+  margin: 15% auto; /* 15% from the top and centered */
+  padding: 20px;
+  border: 1px solid #888;
+  width: 80%; /* Could be more or less, depending on screen size */
+}
+</style>
+
+<script>
+    function deleteconfirm(x) {
+    let del1 = confirm("Are you sure, you want to delete this record?")
+    if(del1 == true) {
+    document.location.href = "/delete/" + x;
+    console.log(del, x)
+    }}
+</script>
+
+{% endblock content %}

@@ -1,0 +1,10 @@
+{% extends "app.html" %}
+{% block title %}Регистрация {% endblock title %}
+{% block content %}
+<form action="" method="POST">
+    {% csrf_token %}
+    {{ form.as_div}}
+    <hr>
+    <button>OK</button>
+</form>
+{% endblock %}
